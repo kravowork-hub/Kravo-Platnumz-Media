@@ -154,6 +154,52 @@ export function AdminScores() {
     }
   };
 
+  
+  const addNewBracketTournament = () => {
+    const sizeStr = prompt("Enter number of players for the bracket (e.g., 8, 16, 32):");
+    const numPlayers = parseInt(sizeStr || "0");
+    
+    if (isNaN(numPlayers) || numPlayers < 4 || (numPlayers & (numPlayers - 1)) !== 0) {
+      alert("Please enter a valid power of 2 (4, 8, 16, 32, 64).");
+      return;
+    }
+    
+    const matches: TournamentMatch[] = [];
+    let matchIdCounter = 1;
+    const numRounds = Math.log2(numPlayers);
+    
+    for (let r = 1; r <= numRounds; r++) {
+       const matchesInRound = numPlayers / Math.pow(2, r);
+       for (let p = 1; p <= matchesInRound; p++) {
+          matches.push({
+             id: 'm_' + Date.now() + '_' + matchIdCounter++,
+             round: r,
+             position: p,
+             player1: '',
+             player2: '',
+             score1: '0',
+             score2: '0',
+             status: 'upcoming',
+             matchInfo: 'Match ' + matchIdCounter
+          });
+       }
+    }
+
+    const newTourney: TournamentData = {
+      id: Date.now().toString(),
+      name: numPlayers + '-Player Bracket Tournament',
+      status: 'active',
+      matches,
+      isBracket: true,
+      updatedAt: new Date().toISOString()
+    };
+    
+    setData(prev => ({
+      ...prev,
+      tournaments: [newTourney, ...prev.tournaments]
+    }));
+  };
+
   const addNewTournament = () => {
     const newTourney: TournamentData = {
       id: crypto.randomUUID(),

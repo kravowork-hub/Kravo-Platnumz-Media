@@ -68,7 +68,10 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
           type="button"
           onClick={() => {
             const url = prompt('Enter image URL:');
-            if (url) execCommand('insertImage', url);
+            if (url) {
+              const html = `<br><img src="${url}" alt="Article Image" style="display: block; max-width: 100%; height: auto; margin: 2rem auto; border-radius: 0.25rem;" /><br>`;
+              execCommand('insertHTML', html);
+            }
           }}
           className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-sm transition-colors"
           title="Image"

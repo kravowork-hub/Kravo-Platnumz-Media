@@ -90,6 +90,11 @@ export function LiveScores() {
                     </span>
                   )}
                   
+                  {tournament.isBracket && (
+                    <span className="bg-blue-500/10 text-blue-500 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-sm border border-blue-500/20">
+                      BRACKET
+                    </span>
+                  )}
                   {liveMatchesCount > 0 && (
                     <span className="text-[10px] font-bold uppercase tracking-widest text-white/70">
                       {liveMatchesCount} Match{liveMatchesCount !== 1 ? 'es' : ''} Live

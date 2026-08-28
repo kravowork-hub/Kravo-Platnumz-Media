@@ -1,8 +1,9 @@
+import { TournamentBracket } from '../components/TournamentBracket';
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { Trophy, Circle, ArrowLeft } from 'lucide-react';
+import { Trophy, Circle, ArrowLeft, GitMerge } from 'lucide-react';
 import { LiveScoreData, TournamentData, TournamentMatch } from '../types';
 import { useMetaTags } from '../lib/MetaProvider';
 
@@ -11,6 +12,7 @@ export function TournamentScores() {
   const navigate = useNavigate();
   const [tournament, setTournament] = useState<TournamentData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'list' | 'bracket' | null>(null);
 
   useEffect(() => {
     async function fetchScores() {
@@ -138,6 +140,7 @@ export function TournamentScores() {
   const liveMatches = tournament.matches.filter(m => m.status === 'live');
   const upcomingMatches = tournament.matches.filter(m => m.status === 'upcoming');
   const completedMatches = tournament.matches.filter(m => m.status === 'completed');
+  const activeViewMode = viewMode || (tournament.isBracket ? 'bracket' : 'list');
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
@@ -153,6 +156,9 @@ export function TournamentScores() {
            <h2 className="text-2xl md:text-3xl font-black italic tracking-tighter uppercase text-[var(--text-main)]">
              {tournament.name}
            </h2>
+           <button onClick={() => setViewMode(v => (v || (tournament.isBracket ? 'bracket' : 'list')) === 'list' ? 'bracket' : 'list')} className="ml-auto flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--text-main)] opacity-70 hover:opacity-100 bg-[var(--bg-input)] border border-[var(--border-color)] px-3 py-1.5 rounded-sm transition-colors">
+     <GitMerge size={12} /> {activeViewMode === 'list' ? 'View Flowchart' : 'View List'}
+   </button>
            {tournament.status === 'ended' ? (
              <span className="ml-4 text-[10px] font-bold uppercase tracking-widest text-white/50 border border-white/20 px-2 py-1 rounded-sm">Ended</span>
            ) : (
@@ -160,7 +166,9 @@ export function TournamentScores() {
            )}
         </div>
         
-        {tournament.matches.length === 0 ? (
+        {activeViewMode === 'bracket' ? (
+          <TournamentBracket matches={tournament.matches} />
+        ) : tournament.matches.length === 0 ? (
           <div className="text-center py-12 text-white/30 text-sm font-bold uppercase tracking-widest">
             No matches scheduled yet
           </div>

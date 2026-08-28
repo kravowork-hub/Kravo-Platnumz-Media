@@ -39,6 +39,8 @@ export interface TournamentMatch {
   status: 'live' | 'completed' | 'upcoming';
   matchInfo: string; // e.g. "Finals", "8:00 PM", "Table 9"
   category?: string; // e.g. "Stage 1", "Women's Division"
+  round?: number;
+  position?: number;
 }
 
 export interface TournamentData {
@@ -46,6 +48,7 @@ export interface TournamentData {
   name: string;
   status: 'active' | 'ended';
   matches: TournamentMatch[];
+  isBracket?: boolean;
   updatedAt: string;
 }
 
