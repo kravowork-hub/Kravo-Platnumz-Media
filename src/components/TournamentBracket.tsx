@@ -1,6 +1,6 @@
 import React from 'react';
 import { TournamentMatch } from '../types';
-import { Circle } from 'lucide-react';
+import { User, Circle } from 'lucide-react';
 
 interface Props {
   matches: TournamentMatch[];
@@ -12,7 +12,7 @@ const renderFlag = (code?: string) => {
     <img 
       src={`https://flagcdn.com/w20/${code.toLowerCase()}.png`} 
       alt={code}
-      className="w-5 h-auto inline-block rounded-[1px] opacity-80"
+      className="w-4 h-auto inline-block rounded-sm"
     />
   );
 };
@@ -21,13 +21,13 @@ export const TournamentBracket: React.FC<Props> = ({ matches }) => {
   const maxRound = Math.max(...matches.map(m => m.round || 1), 1);
   const rounds = Array.from({ length: maxRound }, (_, i) => i + 1);
 
-  // Calculate needed height based on round 1 (assume 80px per match + 40px gap)
+  // Calculate needed height based on round 1 (assume ~100px per match + padding)
   const r1Count = matches.filter(m => (m.round || 1) === 1).length || 1;
-  const containerHeight = Math.max(r1Count * 120, 300);
+  const containerHeight = Math.max(r1Count * 110, 300);
 
   return (
-    <div className="overflow-x-auto pb-8 pt-4 custom-scrollbar">
-      <div className="flex gap-12 min-w-max px-4" style={{ height: containerHeight }}>
+    <div className="overflow-x-auto pb-8 pt-6 custom-scrollbar bg-white rounded-lg border border-gray-200 shadow-inner mt-4">
+      <div className="flex gap-12 min-w-max px-6" style={{ height: containerHeight }}>
         {rounds.map((roundNum, roundIdx) => {
           const roundMatches = matches
             .filter(m => (m.round || 1) === roundNum)
@@ -35,14 +35,17 @@ export const TournamentBracket: React.FC<Props> = ({ matches }) => {
           
           let roundName = `Round ${roundNum}`;
           if (roundNum === maxRound) roundName = 'Final';
-          else if (roundNum === maxRound - 1) roundName = 'Semi Final';
-          else if (roundNum === maxRound - 2) roundName = 'Quarter Final';
+          else if (roundNum === maxRound - 1) roundName = 'Semi final';
+          else if (roundNum === maxRound - 2) roundName = 'Quarter final';
+          else if (roundNum === maxRound - 3) roundName = 'Last sixteen';
 
           return (
-            <div key={roundNum} className="flex flex-col relative w-[260px]">
-              {/* Header */}
-              <div className="absolute top-[-30px] w-full text-center text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]">
-                {roundName}
+            <div key={roundNum} className="flex flex-col relative w-[250px]">
+              {/* Round Header */}
+              <div className="absolute top-[-30px] w-full border-b-2 border-[#5c6b90] pb-1 mb-4">
+                <span className="text-[#5c6b90] text-sm font-medium tracking-wide">
+                  {roundName}
+                </span>
               </div>
               
               {/* Matches */}
@@ -54,80 +57,85 @@ export const TournamentBracket: React.FC<Props> = ({ matches }) => {
                   
                   return (
                     <div key={pairIdx} className="relative flex flex-col justify-between" style={{ height: `calc(100% / ${Math.max(1, roundMatches.length / 2)})`, padding: '1rem 0' }}>
-                      {/* Vertical bracket line */}
-                      {hasNextRound && m1 && m2 && (
-                        <div className="absolute right-[-24px] top-[calc(1rem+54px)] bottom-[calc(1rem+54px)] w-[1px] bg-[var(--border-hover)]"></div>
-                      )}
                       
+                      {/* Connection Lines (Drawn from pair container) */}
+                      {hasNextRound && m1 && m2 && (
+                        <>
+                          {/* Top Card to Center */}
+                          <div className="absolute left-[250px] top-[calc(1rem+44px)] w-[24px] border-t-2 border-r-2 rounded-tr-lg border-[#5c6b90]" style={{ height: 'calc(50% - 44px)' }}></div>
+                          {/* Bottom Card to Center */}
+                          <div className="absolute left-[250px] bottom-[calc(1rem+44px)] w-[24px] border-b-2 border-r-2 rounded-br-lg border-[#5c6b90]" style={{ height: 'calc(50% - 44px)' }}></div>
+                          {/* Center to Next Round */}
+                          <div className="absolute left-[274px] top-[50%] w-[24px] border-t-2 border-[#5c6b90]"></div>
+                        </>
+                      )}
+                      {/* Handle single match routing (e.g. bye or final) */}
+                      {hasNextRound && m1 && !m2 && (
+                         <div className="absolute left-[250px] top-[50%] w-[48px] border-t-2 border-[#5c6b90]"></div>
+                      )}
+
                       {[m1, m2].map((match, idx) => {
                         if (!match) return <div key={"empty"+idx} className="flex-1"></div>;
-                        const isTop = idx === 0;
+                        
+                        const isLive = match.status === 'live';
+                        const bgColor = isLive ? 'bg-[#1b2a59]' : 'bg-[#f4f5f7]';
+                        const textColor = isLive ? 'text-white' : 'text-[#333]';
+                        const badgeBg = isLive ? 'bg-[#4b5c87]' : 'bg-[#5c6b90]';
+                        const headerTextColor = isLive ? 'text-white/70' : 'text-[#888]';
+                        const avatarBg = isLive ? 'bg-[#3b4c77]' : 'bg-[#e2e4e9]';
+                        const avatarIconColor = isLive ? '#fff' : '#9ca3af';
+                        const matchCardBorder = isLive ? 'border-[#1b2a59]' : 'border-gray-200';
                         
                         return (
-                          <div key={match.id} className="relative w-full">
-                            {/* Horizontal line in */}
-                            {roundNum > 1 && (
-                              <div className="absolute left-[-24px] top-[50%] w-[24px] h-[1px] bg-[var(--border-hover)]"></div>
-                            )}
-                            {/* Horizontal line out */}
-                            {hasNextRound && (
-                              <div className="absolute right-[-24px] top-[50%] w-[24px] h-[1px] bg-[var(--border-hover)]"></div>
-                            )}
-                            
-                            {/* Match Card */}
-                            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg p-0 shadow-xl w-full relative z-10">
-                              <div className="flex justify-between items-center px-3 py-1.5 bg-[var(--bg-input)] border-b border-[var(--border-color)]">
-                                <span className="text-[9px] font-bold uppercase tracking-widest text-white/50">
+                          <div key={match.id} className="relative w-full z-10 h-[88px]">
+                            <div className={`rounded-lg overflow-hidden border ${matchCardBorder} flex flex-col h-full shadow-sm`}>
+                              
+                              {/* Match Header */}
+                              <div className={`flex justify-between items-center ${isLive ? 'bg-[#1b2a59]' : 'bg-white'}`}>
+                                <div className={`${badgeBg} text-white text-[10px] px-2 py-0.5 rounded-br-md font-medium`}>
                                   {match.matchInfo || `Match ${match.position}`}
-                                </span>
-                                {match.status === 'live' && (
-                                  <span className="bg-red-500 text-white text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-sm flex items-center gap-1">
-                                    <Circle size={6} className="animate-pulse fill-white" /> LIVE
-                                  </span>
-                                )}
-                                {match.status === 'completed' && (
-                                  <span className="text-[var(--text-main)] opacity-70 text-[8px] font-bold uppercase tracking-widest bg-[var(--text-main)]/5 px-1.5 py-0.5 rounded-sm">
-                                    FINAL
-                                  </span>
-                                )}
+                                </div>
+                                <div className={`flex items-center gap-3 pr-2 text-[10px] ${headerTextColor}`}>
+                                  <span>{match.status === 'live' ? 'LIVE' : 'T?'}</span>
+                                  <span>{isLive ? '' : 'Aug 28, 03:00 PM'}</span>
+                                </div>
                               </div>
                               
-                              <div className="p-3 flex flex-col gap-0 bg-[var(--bg-card)]">
+                              {/* Match Body */}
+                              <div className={`${bgColor} flex-1 flex flex-col justify-center px-2 py-1`}>
+                                
                                 {/* Player 1 */}
-                                <div className="flex justify-between items-center py-1">
+                                <div className="flex justify-between items-center py-0.5">
                                   <div className="flex items-center gap-2">
+                                    <div className={`w-5 h-5 rounded-full ${avatarBg} flex items-center justify-center`}>
+                                      <User size={12} color={avatarIconColor} />
+                                    </div>
                                     {renderFlag(match.player1Flag)}
-                                    <span className={`text-sm font-medium truncate max-w-[140px] ${
-                                      match.status === 'completed' && parseInt(match.score1) > parseInt(match.score2) 
-                                        ? 'text-[var(--text-main)] font-bold' 
-                                        : 'text-[var(--text-main)] opacity-80'
-                                    }`}>
+                                    <span className={`text-[13px] font-medium truncate max-w-[140px] ${textColor} ${match.status === 'completed' && parseInt(match.score1) > parseInt(match.score2) ? 'font-bold' : ''}`}>
                                       {match.player1 || "TBD"}
                                     </span>
                                   </div>
-                                  <span className="text-sm font-bold text-[var(--text-main)] opacity-90">
+                                  <span className={`text-[13px] font-bold ${textColor}`}>
                                     {match.score1 || "-"}
                                   </span>
                                 </div>
                                 
-                                <div className="h-[1px] w-full bg-[var(--border-color)] my-1"></div>
-                                
                                 {/* Player 2 */}
-                                <div className="flex justify-between items-center py-1">
+                                <div className="flex justify-between items-center py-0.5 mt-0.5">
                                   <div className="flex items-center gap-2">
+                                    <div className={`w-5 h-5 rounded-full ${avatarBg} flex items-center justify-center`}>
+                                      <User size={12} color={avatarIconColor} />
+                                    </div>
                                     {renderFlag(match.player2Flag)}
-                                    <span className={`text-sm font-medium truncate max-w-[140px] ${
-                                      match.status === 'completed' && parseInt(match.score2) > parseInt(match.score1) 
-                                        ? 'text-[var(--text-main)] font-bold' 
-                                        : 'text-[var(--text-main)] opacity-80'
-                                    }`}>
+                                    <span className={`text-[13px] font-medium truncate max-w-[140px] ${textColor} ${match.status === 'completed' && parseInt(match.score2) > parseInt(match.score1) ? 'font-bold' : ''}`}>
                                       {match.player2 || "TBD"}
                                     </span>
                                   </div>
-                                  <span className="text-sm font-bold text-[var(--text-main)] opacity-90">
+                                  <span className={`text-[13px] font-bold ${textColor}`}>
                                     {match.score2 || "-"}
                                   </span>
                                 </div>
+
                               </div>
                             </div>
                           </div>
