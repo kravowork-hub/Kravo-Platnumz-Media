@@ -223,7 +223,7 @@ export function ArticlePage() {
         </div>
 
         {/* Content */}
-        <div className="md:col-span-10 lg:col-span-9 prose prose-lg prose-invert max-w-none prose-headings:font-black prose-headings:italic prose-headings:tracking-tighter prose-headings:uppercase prose-a:text-[var(--accent)]">
+        <div className="md:col-span-10 lg:col-span-9 prose prose-lg prose-invert max-w-none prose-headings:font-sans prose-headings:font-bold prose-headings:tracking-normal prose-headings:not-italic prose-headings:normal-case prose-a:text-[var(--accent)]">
           {/* We render Quill's HTML in read-only mode or dangerouslySetInnerHTML */}
           <div dangerouslySetInnerHTML={{ __html: article.content }} className="markdown-body text-[var(--text-main)]" />
           
